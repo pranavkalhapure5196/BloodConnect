@@ -1,95 +1,113 @@
 # BloodConnect
 
-BloodConnect is a student portfolio project for connecting blood donors and recipients. It combines a React frontend with an Express API and MySQL database.
-
-> This is an educational application, not a medical service. It does not confirm blood supply, donor eligibility, clinical compatibility, or emergency response.
+BloodConnect is a full-stack web application developed to help connect blood donors with people looking for blood. It provides separate access for donors, recipients, and administrators, with features for managing donor profiles, blood requests, and hospital appointments.
 
 ## Features
 
-- Register and sign in with role-based access for donors, recipients, and administrators.
-- Create and update donor profiles; search for donors by blood group and city.
-- Submit and review blood requests.
+- User registration and login with role-based access for donors, recipients, and administrators.
+- Donor profile creation and management.
+- Search for donors based on blood group and city.
+- Create and review blood requests.
 - Request appointments at active, verified hospitals.
-- Review users, requests, appointments, and hospitals in the admin panel.
+- Admin panel to manage users, blood requests, appointments, and hospitals.
 
-Emergency notifications, live blood inventory, donation verification, rewards, and community content are not connected to the backend.
+## Tech Stack
 
-## Technology
+**Frontend:** React, TypeScript, Vite, Tailwind CSS  
+**Backend:** Node.js, Express.js  
+**Database:** MySQL  
+**Authentication & Security:** JWT, HttpOnly cookies, bcrypt, CSRF protection, and Zod validation.
 
-- React, TypeScript, Vite, Tailwind CSS
-- Node.js and Express
-- MySQL
-- JWT sessions in HttpOnly cookies, bcrypt, CSRF checks, and Zod validation
-
-## Project structure
+## Project Structure
 
 ```text
-backend/
-  API.md          API endpoint reference
-  database/       MySQL schema and demo seed
-  scripts/        Admin and test-database utilities
-  src/            API server, routes, and middleware
-  test/           Backend unit and integration tests
-src/
-  app/            Screens, components, auth, and API client
-  styles/         Application styles
+BloodConnect/
+├── backend/
+│   ├── database/    # Database schema and demo data
+│   ├── scripts/     # Admin and database utilities
+│   ├── src/         # API routes, middleware, and server
+│   └── test/        # Backend tests
+├── src/
+│   ├── app/         # Application components and logic
+│   └── styles/      # Application styles
+├── package.json
+└── README.md
 ```
 
-## Prerequisites
+## Getting Started
 
-- Node.js LTS and npm
+### Prerequisites
+
+- Node.js (LTS version)
+- npm
 - MySQL 8
 
-## Setup
+### 1. Clone the repository
 
-1. Create the local database by running [`backend/database/schema.sql`](backend/database/schema.sql) in MySQL Workbench or the MySQL CLI. It uses `CREATE TABLE IF NOT EXISTS` and does not reset existing records.
-2. Configure and start the backend:
-
-   ```powershell
-   cd backend
-   npm install
-   Copy-Item .env.example .env
-   ```
-
-   Set `NODE_ENV`, `PORT`, `FRONTEND_ORIGIN`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, and `JWT_SECRET` in `backend/.env`. Use a random JWT secret of at least 32 characters. `COOKIE_NAME` is optional. Do not commit `.env`.
-
-   ```powershell
-   npm run dev
-   ```
-
-   The API runs at `http://localhost:5000`; its health endpoint is `http://localhost:5000/api/health`.
-
-3. In a second terminal at the project root, configure and start the frontend:
-
-   ```powershell
-   npm install
-   Copy-Item .env.example .env
-   npm run dev
-   ```
-
-   The frontend runs at `http://localhost:5173`. The root `.env.example` sets `VITE_API_URL` to `http://localhost:5000/api`.
-
-## Create an administrator
-
-From the `backend` directory, use the admin utility with your own account details:
-
-```powershell
-npm run db:admin -- "Admin Name" admin@example.com "<strong-password>"
+```bash
+git clone https://github.com/pranavkalhapure5196/BloodConnect.git
+cd BloodConnect
 ```
 
-Use a unique password of at least 12 characters. Public registration cannot create administrator accounts.
+### 2. Set up the database
 
-## Screenshots
+Run `backend/database/schema.sql` using MySQL Workbench or the MySQL CLI to create the required database tables.
 
-Add screenshots of the running application here. Use dummy data only; do not include real patient or donor information.
+### 3. Configure and start the backend
 
-- `docs/screenshots/home.png` — replace with a current home-screen screenshot.
-- `docs/screenshots/admin.png` — replace with a current admin-screen screenshot.
+```bash
+cd backend
+npm install
+```
 
-## Limitations and future improvements
+Copy `.env.example` to `.env` and configure your database credentials and other environment variables.
 
-The app does not provide verified medical advice or real-time supply information. Hospital verification is manual. Emergency messaging, blood inventory, donation records, and password reset are not implemented.
+Start the backend:
 
-Possible next steps include adding automated browser tests, password reset and email verification, verified donation records, an audited hospital onboarding process, and a consent-based notification service. Any real-world use would also require privacy, security, and healthcare-compliance review.
+```bash
+npm run dev
+```
 
-See [backend setup](backend/README.md) and the [API reference](backend/API.md) for backend details.
+The API runs at `http://localhost:5000`.
+
+### 4. Configure and start the frontend
+
+Open a second terminal in the project root:
+
+```bash
+npm install
+```
+
+Copy the root `.env.example` file to `.env`. The default API URL is:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Start the frontend:
+
+```bash
+npm run dev
+```
+
+The application runs at `http://localhost:5173`.
+
+## Admin Account
+
+Administrator accounts cannot be created through public registration.
+
+To create an administrator, run the following command from the `backend` directory:
+
+```bash
+npm run db:admin -- "Admin Name" admin@example.com "Your-Strong-Password"
+```
+
+Use your own account details and a strong, unique password.
+
+## Important Notes
+
+BloodConnect is an educational project and is not intended to replace professional medical services. It does not verify blood availability, donor eligibility, medical compatibility, or emergency response.
+
+Features such as emergency notifications, live blood inventory, donation verification, rewards, and community content are not currently connected to the backend.
+
+For more details, refer to the [Backend README](backend/README.md) and [API Reference](backend/API.md).
