@@ -1,0 +1,96 @@
+CREATE DATABASE IF NOT EXISTS bloodconnect
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE bloodconnect;
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  phone VARCHAR(20) NULL,
+  role ENUM('USER','DONOR','RECIPIENT','ADMIN') NOT NULL DEFAULT 'USER',
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  email_verified_at DATETIME NULL,
+  last_login_at DATETIME NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_users_role_active (role, is_active)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS donor_profiles (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL UNIQUE,
+  blood_group ENUM('A+','A-','B+','B-','AB+','AB-','O+','O-') NOT NULL,
+  date_of_birth DATE NULL,
+  city VARCHAR(100) NOT NULL,
+  state VARCHAR(100) NOT NULL,
+  is_available BOOLEAN NOT NULL DEFAULT TRUE,
+  last_donation_date DATE NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_donor_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_donor_match (blood_group, city, is_available)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS hospitals (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  address VARCHAR(255) NOT NULL,
+  city VARCHAR(100) NOT NULL,
+  state VARCHAR(100) NOT NULL,
+  phone VARCHAR(20) NULL,
+  email VARCHAR(190) NULL,
+  is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_hospitals_city (city, is_active)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS blood_requests (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  created_by BIGINT UNSIGNED NOT NULL,
+  patient_name VARCHAR(100) NOT NULL,
+  blood_group ENUM('A+','A-','B+','B-','AB+','AB-','O+','O-') NOT NULL,
+  units_needed TINYINT UNSIGNED NOT NULL,
+  hospital_name VARCHAR(150) NOT NULL,
+  city VARCHAR(100) NOT NULL,
+  urgency ENUM('LOW','MEDIUM','HIGH','CRITICAL') NOT NULL DEFAULT 'MEDIUM',
+  contact_phone VARCHAR(20) NOT NULL,
+  notes VARCHAR(1000) NULL,
+  status ENUM('PENDING','APPROVED','FULFILLED','REJECTED','CANCELLED') NOT NULL DEFAULT 'PENDING',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_request_user FOREIGN KEY (created_by) REFERENCES users(id),
+  INDEX idx_requests_match (blood_group, city, status, urgency),
+  INDEX idx_requests_owner (created_by, created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS appointments (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  donor_id BIGINT UNSIGNED NOT NULL,
+  hospital_id BIGINT UNSIGNED NOT NULL,
+  scheduled_at DATETIME NOT NULL,
+  notes VARCHAR(500) NULL,
+  status ENUM('PENDING','CONFIRMED','COMPLETED','CANCELLED') NOT NULL DEFAULT 'PENDING',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_appointment_donor FOREIGN KEY (donor_id) REFERENCES users(id),
+  CONSTRAINT fk_appointment_hospital FOREIGN KEY (hospital_id) REFERENCES hospitals(id),
+  INDEX idx_appointments_date (scheduled_at, status),
+  INDEX idx_appointments_donor (donor_id, scheduled_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS donation_records (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  donor_id BIGINT UNSIGNED NOT NULL,
+  hospital_id BIGINT UNSIGNED NOT NULL,
+  donated_at DATE NOT NULL,
+  units_donated TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  verified_by BIGINT UNSIGNED NULL,
+  notes VARCHAR(500) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_donation_donor FOREIGN KEY (donor_id) REFERENCES users(id),
+  CONSTRAINT fk_donation_hospital FOREIGN KEY (hospital_id) REFERENCES hospitals(id),
+  CONSTRAINT fk_donation_verifier FOREIGN KEY (verified_by) REFERENCES users(id),
+  INDEX idx_donations_donor (donor_id, donated_at)
+) ENGINE=InnoDB;
